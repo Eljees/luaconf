@@ -52,6 +52,8 @@ func ExampleContext_ExposeFunc_functionHandle() {
 
 	// Register a destination for the Lua function, not a Go callback.
 	var greet func(string) string
+	// If destination variable already has a value it'll be used as initial value.
+	// greet := func(name string) { return "Hi " + name }
 
 	c.ExposeFunc("greet", &greet)
 
