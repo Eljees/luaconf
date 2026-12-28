@@ -514,7 +514,10 @@ func (ctx *Context) ExposeConst(path string, val any) {
 // you to keep exposed functions *pure* (as in functional programming) and for functions with side effects use
 // Lua classes with [Context.ExposeClass] and [Context.ExposeClassStatic].
 //
-// If `fn` is not a function an [ExposeError] will be queued to be returned from [Context.Source].
+// To call a Lua function from Go, pass a pointer to a function variable instead.
+// Call the variable after [Context.Source] succeeds and before [Context.Close].
+// If fn is neither a function nor a non-nil pointer to a function, an [ExposeError]
+// will be queued to be returned from [Context.Source].
 //
 // Example:
 //
@@ -537,7 +540,7 @@ func (ctx *Context) ExposeFunc(path string, fn any) {
 	}
 
 	reflectVal := reflect.ValueOf(fn)
-	if reflectVal.Kind() != reflect.Func {
+	if reflect.Indirect(reflectVal).Kind() != reflect.Func {
 		ctx.errors.Errors = append(ctx.errors.Errors, newExposeErr(path, fn, ErrKindExpectedFunction, nil))
 
 		return

@@ -263,19 +263,19 @@ print(with_side_effects()) -- output: 2
 
 ### Calling Lua functions from Go
 
-`Context.ExposeFunc` lets Lua call Go. To call a function defined in Lua instead,
-use a function handle with the Gopher backend:
+`Context.ExposeFunc` works in both directions. Pass a Go function to let Lua call
+it, or pass a pointer to a function variable to call a Lua function from Go:
 
 1. Declare a Go variable with the matching signature, e.g. `var greet func(string) string`.
-2. Pass `&greet` to `Backend.Expose` with `&backend.ExposeOptions{Handle: true}`.
-3. Call `Backend.Source` with a script that defines `greet` at the registered path.
-   After it succeeds, call `greet("Ada")` before closing the backend.
+2. Register the variable with `c.ExposeFunc("greet", &greet)`.
+3. Call `c.Source` with a script that defines `greet` at the registered path.
+   After it succeeds, call `greet("Ada")` before closing the context.
 
-The [runnable example](backend/gopher/example_test.go) defines the greeting in Lua
+The [runnable example](luaconf_examples_test.go) defines the greeting in Lua
 and reuses it for two names. Run it from the repository root:
 
 ```sh
-go test ./backend/gopher -run '^ExampleBackend_Expose_functionHandle$' -v
+go test . -run '^ExampleContext_ExposeFunc_functionHandle$' -v
 ```
 
 ### Exposing Go structs as simple tables
