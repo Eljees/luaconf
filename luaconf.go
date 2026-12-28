@@ -543,7 +543,13 @@ func (ctx *Context) ExposeFunc(path string, fn any) {
 		return
 	}
 
-	err := ctx.backend.Expose(path, fn, nil)
+	var opts *backend.ExposeOptions
+
+	if reflectVal.Kind() == reflect.Pointer {
+		opts = &backend.ExposeOptions{Handle: true}
+	}
+
+	err := ctx.backend.Expose(path, fn, opts)
 	if err != nil {
 		ctx.errors.Errors = append(ctx.errors.Errors, backendToExposeErr(path, fn, err))
 
